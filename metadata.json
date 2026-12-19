@@ -1,0 +1,36 @@
+{
+  "slug": "clamped-quotient-ellipsoid",
+  "domain": "Shape optimization",
+  "featured": false,
+  "title": "The ball need not minimize the clamped quotient",
+  "short": "Bucur–Laugesen, Conjecture 3 (arXiv:2610.29840v1)",
+  "date": "2026-12-19",
+  "metric": "Counterexample in dimension three",
+  "verificationBadge": "Lean 4.37.0 · Mathlib v4.37.0",
+  "verificationScope": "Check.result: the strict inequality of the two clamped infima on smooth compactly supported real tests, equal volume and admissible exponents.",
+  "leanChecked": true,
+  "finding": "The ellipsoid of semiaxes a, a, a⁻² with a = 1 + 1/3600000 beats the unit ball for p = 3 − 10⁻³⁰⁰ and q = 1.",
+  "contribution": "A harmonic moment estimate bounds every test on the ball. A harmonic cubic and a smooth convex truncation give a dipole with a strictly smaller quotient on the ellipsoid.",
+  "abstract": "For every 3 − 10⁻³⁰⁰ ≤ p < 3 there is a δₚ > 0 such that one fixed oblate ellipsoid in three dimensions has a smaller clamped quotient than the equal-volume ball for all 1 ≤ q < 1 + δₚ. The proof compares the infima without assuming attainment.",
+  "setup": "From the directory containing lean-toolchain, run lake exe cache get Dipole.lean and then bash verify.sh.",
+  "methods": [
+    "Newton potentials",
+    "Harmonic moments",
+    "Poisson kernel",
+    "Smooth dipole truncation"
+  ],
+  "leanFiles": 33,
+  "leanLines": 4198,
+  "originalTheorem": "Does the ball minimize the clamped quotient among nonempty bounded open sets of the same volume for n ≥ 3 and 1/q < 1/p + 2/n? D. Bucur and R. S. Laugesen, Conjecture 3, https://arxiv.org/html/2610.29840v1.",
+  "tags": [
+    "clamped-plate",
+    "shape-optimization",
+    "bucur-laugesen",
+    "lean-4"
+  ],
+  "credits": "An AI coding agent developed the argument, formalization and manuscript for Ali Uyar.",
+  "statusNote": "Only propext, Classical.choice and Quot.sound are used. Independent human review is pending. No priority claim.",
+  "doi": "10.5281/zenodo.25418350",
+  "codeUrl": "https://github.com/aliuyar1234/bucur-laugesen-clamped-quotient-lean4",
+  "pdfUrl": "/papers/math/clamped-quotient-ellipsoid.pdf"
+}

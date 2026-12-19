@@ -1,0 +1,571 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,letterpaper]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,microtype,xcolor}
+\definecolor{ink}{RGB}{19,67,103}
+\usepackage[colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+  pdftitle={The ball need not minimize the clamped quotient}, pdfauthor={Ali Uyar}]{hyperref}
+\usepackage{bookmark}
+\emergencystretch=2em
+\raggedbottom
+\clubpenalty=8000
+\widowpenalty=8000
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\,d}
+\newcommand{\sph}{\mathbb S^2}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\score}{\mathcal M}
+
+\title{\textbf{The ball need not minimize the clamped quotient}\\[4pt]
+\large A three-dimensional counterexample to Bucur and Laugesen's Conjecture 3}
+\author{Ali Uyar\\
+\small Independent Researcher, Austria\\
+\small \href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}
+\quad $\cdot$ \quad \href{https://aliuyar.dev/math/clamped-quotient-ellipsoid/}{aliuyar.dev}}
+\date{19 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An explicit oblate ellipsoid in $\R^3$ has a strictly smaller infimum
+of $\norm{\Delta u}_q/\norm{u}_p$ over smooth compactly supported tests
+than the ball of the same volume. This holds for $3-10^{-300}\le p<3$
+and $1\le q<1+\delta_p$ for some $\delta_p>0$. At $q=1$ we show that
+any sufficiently competitive source on the ball concentrates near two
+poles of opposite sign. Its vanishing harmonic moments force some mass away
+from the poles. On the ellipsoid a harmonic cubic reduces the cost of
+truncating a dipole below this loss. The comparison uses no numerical
+quadrature or assumption of attainment.
+\end{abstract}
+
+\noindent{\small\textbf{MSC 2020.} 35P30, 35J30, 49Q10.\quad
+\textbf{Keywords.} Clamped plate, shape optimization, Newton potential.\par}
+{\small \noindent\textbf{Preprint and Lean sources.} \href{https://doi.org/10.5281/zenodo.25418350}{doi:\nolinkurl{10.5281/zenodo.25418350}} \quad $\cdot$ \quad \href{https://github.com/aliuyar1234/bucur-laugesen-clamped-quotient-lean4}{Lean sources and verification}.\par
+\noindent\textbf{Status.} Lean 4 checks the counterexample end to end using only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. AI coding agents operated by the author assisted with mathematical development, formalization, and exposition. Independent human peer review is pending.\par}
+
+\section{Statement and choice of scale}
+
+For a nonempty bounded open set $G\subset\R^n$ let
+\[
+ \Gamma_{p,q}(G)=\inf_{0\ne u\in C_c^\infty(G)}
+      \frac{\norm{\Delta u}_q}{\norm{u}_p}.
+\]
+Conjecture 3 of \cite{BL}, with its Lemma 6, asks whether
+$\Gamma_{p,q}(G)\ge\Gamma_{p,q}(G^*)$ for every $n\ge3$ and
+$1\le p,q\le\infty$ with $1/q<1/p+2/n$, where $G^*$ is the ball of
+the same volume. We use real tests and identify them with their smooth
+zero extensions. Write $B$ for the unit ball in $\R^3$, $e=(0,0,1)$,
+and put
+\[
+ \tau=10^{-6},\qquad \lambda=1+\frac{5\tau}{18}=1+\frac{1}{3\,600\,000},
+ \qquad \Omega=\{x:|x|^2+(\lambda^6-1)x_3^2<\lambda^2\}.
+\]
+This is a smooth bounded open ellipsoid containing the origin. Its
+semiaxes are $\lambda,\lambda,\lambda^{-2}$, so $|\Omega|=|B|$.
+
+\begin{theorem}\label{thm:main}
+For every $3-10^{-300}\le p<3$ there exists $\delta_p>0$ such that
+\[
+ \Gamma_{p,q}(\Omega)<\Gamma_{p,q}(B)\qquad(1\le q<1+\delta_p).
+\]
+In particular $(p,q)=(3-10^{-300},1)$ is an explicit counterexample.
+Since $1/q\le1<1/p+2/3$ throughout this range, Conjecture 3 also fails
+with both exponents strictly between one and infinity.
+\end{theorem}
+
+We first treat $q=1$. Write $N_X(x)=|x-X|^{-1}$ off the pole and
+$Z_{XY}=N_X-N_Y$; values at individual poles do not affect the integrals.
+We take volume integrals over $\R^3$ unless otherwise indicated. Set
+\[
+ K_p=\int |Z_{e,0}|^p,\qquad
+ \score_p(G)=\sup_{0\ne u\in C_c^\infty(G)}
+ \frac{(8\pi)^p\int |u|^p}{K_p\norm{\Delta u}_1^p}.
+\]
+For a test of quotient $R$ the fraction is $K_p^{-1}(8\pi/R)^p$,
+so $\score_p$ reverses the order of $\Gamma_{p,1}$.
+Use the parameters
+\begin{equation}\label{eq:scales}
+ \begin{gathered}
+ 0<t\le10^{-100},\qquad \eps=t^3,\qquad p=3-\eps,\qquad \rho=t^4,\\
+ L=1+10^{-8},\qquad H=\frac{3}{2L},\qquad k=\frac{3H}{2},
+ \qquad d_*=\frac{\eps}{k},\qquad W=d_*^\eps.
+ \end{gathered}
+\end{equation}
+We will show
+\begin{equation}\label{eq:target}
+ \score_p(B)\le W(1-\eps+10^{-10}\eps)
+ < W(1-\eps+10^{-9}\eps)\le \score_p(\Omega).
+\end{equation}
+The small exponent increment makes generous error bounds possible.
+In particular,
+\begin{equation}\label{eq:weight}
+ 1\ge W\ge (\rho/2)^\eps\ge 1-t^2/2.
+\end{equation}
+Indeed $2<k<3$, $d_*>\rho/2$, and
+$\log(1/t)=\log 10+\log(1/(10t))\le10+1/(10t)$.
+Use $\exp(-s)\ge1-s$ with $s=t^3(4\log(1/t)+\log 2)$.
+
+Here is the reason for the scales. Two poles of unit strength at
+distance $d$ have $p$-energy $K_p d^\eps$. On the ball the mass lost
+in correcting their harmonic moments is at least about $3d/2$ in
+total. This costs about $9d/4$ in the normalized $p$-energy. Balancing
+the power $d^\eps$ against that linear cost gives $d$ near $4\eps/9$.
+The proof needs a bound for \emph{all} ball tests, since even the best
+comparison restricted to radial tests would not suffice.
+
+\section{Newtonian poles and two estimates}
+
+For $s>0$ define
+\begin{equation}\label{eq:soft}
+ N_{s,X}(x)=(|x-X|^2+s^2)^{-1/2},\qquad
+ C_{s,X}=3s^2 N_{s,X}^5=-\Delta N_{s,X}.
+\end{equation}
+The Laplacian follows by differentiation. The mass of $C_{s,X}$ is
+$4\pi$: its radial integral after removing $4\pi$ has primitive
+$r^3/(r^2+s^2)^{3/2}$. For $u\in C_c^\infty(\R^3)$, integration by
+parts twice gives $\int N_{s,X}(-\Delta u)=\int C_{s,X}u$. As
+$s\downarrow0$, the left side converges by domination by $N_X|\Delta u|$.
+On the right, set $x=X+sy$, so $C_{s,X}(x)\dd x=3(1+|y|^2)^{-5/2}\dd y$.
+Hence
+\begin{equation}\label{eq:newton}
+ 4\pi u(X)=\int N_X(-\Delta u).
+\end{equation}
+In particular $\norm{\Delta u}_1>0$ for every nonzero test.
+
+For $5/2\le p<3$, $K_p$ is finite: the point singularities are locally
+integrable to power $p$, and the difference decays as $|x|^{-2}$.
+Translation, rotation and dilation give the first identity below:
+\begin{equation}\label{eq:scaling}
+ \int |Z_{XY}|^p=K_p|X-Y|^\eps,\qquad K_p\ge 1/\eps.
+\end{equation}
+For the inequality, within distance $s<1/4$ of the positive pole
+of the unit dipole the difference is at least $2/(3s)$. Integrating
+gives $4\pi(2/3)^3 4^{-\eps}/\eps\ge1/\eps$.
+
+\begin{lemma}\label{lem:J}
+For $X,Y,P\in\overline B$, put
+\[
+ J_{XY}(P)=K_p^{-1}\int |Z_{XY}|^{p-2}Z_{XY}\,N_P.
+\]
+The integral is absolutely convergent and
+\[
+ J_{XY}(X)=\tfrac12|X-Y|^\eps,\qquad J_{XY}(Y)=-J_{XY}(X).
+\]
+If $|X-P|\ge\rho$ then $J_{XY}(P)\le10^4 t^2$.
+This bound is one-sided; it needs no
+separation from $Y$.
+\end{lemma}
+
+\begin{proof}
+For $r=|x|>2$, $|Z_{XY}|\le 8/r^2$ and $N_P\le2/r$. Thus the absolute
+integral there before division by $K_p$ is at most
+$128\cdot4\pi\int_2^\infty r^{3-2p}\dd r\le1024$.
+Local absolute integrability follows from H\"older's inequality. Reflection
+in $(X+Y)/2$ exchanges $X,Y$, hence $J_{XY}(Y)=-J_{XY}(X)$.
+Their difference is $|X-Y|^\eps$ by \eqref{eq:scaling}.
+
+On $|x|\le2$ the integrand is bounded \emph{above} by
+$N_X^{p-1}N_P$. In the separated case the larger distance to
+$X,P$ is at least $\rho/2$. Taking out a quarter power from its inverse
+gives
+\[
+ N_X^{p-1}N_P\le (2/\rho)^{1/4}\big(N_X^{p-1/4}+N_P^{p-1/4}\big).
+\]
+The integral of this bound is at most
+$(2/t)8\pi 3^{\eps+1/4}/(\eps+1/4)\le 768/t$.
+Divide by $K_p\ge t^{-3}$ to conclude.
+\end{proof}
+
+\section{A harmonic test in every direction}
+
+\begin{lemma}\label{lem:harmonic}
+For each $a\in\overline B$ and unit vector $v$ there is a real harmonic $h$ on
+$LB$ with $|h|\le1$, $h(a)=0$ and $\partial_v h(a)\ge H$.
+On $\overline B$, its first and second derivatives along any unit direction are
+bounded in absolute value by $10^{20}$.
+\end{lemma}
+
+\begin{proof}
+Let $\sigma$ be probability area measure on $\sph$ and
+$P_y(\eta)=(1-|y|^2)/|\eta-y|^3$ the Poisson kernel for $y\in B$.
+Set $A=a/L$, $s=|A|$, $\kappa=1-s^2$ and $\gamma=1-s^2/2$.
+For $\eta\in\sph$ and $x\in LB$ put
+\[
+ \omega=A+\kappa\frac{\eta+A}{|\eta+A|^2},\qquad
+ R_x(\eta)=\frac{P_{x/L}(\omega)}{P_A(\omega)},\qquad
+ G(\eta)=\gamma(1-\eta\cdot A).
+\]
+Then $|\omega|=1$, $G>0$, $R_a=1$ and $R_x$ is harmonic in $x$.
+We claim that
+\begin{equation}\label{eq:affine}
+ \int_{\sph}G R_x\dd\sigma\le1.
+\end{equation}
+To see this write $u=(x/L-A)/\kappa$. Substituting for $\omega$ gives
+\[
+ R_x(\eta)=\frac{1-2u\cdot A-\kappa|u|^2}
+ {(1-2u\cdot(\eta+A)+|u|^2|\eta+A|^2)^{3/2}}.
+\]
+Set $Q=1-2u\cdot A+|u|^2s^2$ and $w=(u-|u|^2A)/Q$. The numerator
+is $Q-|u|^2=(1-|x/L|^2)/\kappa>0$. Expanding squares yields
+$|w|^2=|u|^2/Q<1$, the expression in parentheses in the denominator
+is $Q|\eta-w|^2$, and $Q^{-1}=1+2w\cdot A+|w|^2s^2$. Thus
+$R_x(\eta)=P_w(\eta)/\sqrt Q$. The Poisson integral reproduces affine
+functions, so the left side of \eqref{eq:affine} is
+$\gamma(1-w\cdot A)/\sqrt Q$. Its square is the product of the five
+positive numbers
+\[
+ \gamma,\quad\gamma,\quad 1-w\cdot A,\quad 1-w\cdot A,\quad Q^{-1}.
+\]
+Their sum is $5-s^2(1-|w|^2)\le5$, proving the claim by AM--GM.
+
+Write $z=\eta\cdot v$. Under $\sigma$, $z$ is uniform on $[-1,1]$ and
+the mean of $\eta$ at fixed $z$ is $zv$. Hence $G\dd\sigma$ projects
+to $(\gamma-bz)\dd z/2$ with $b=\gamma v\cdot A$, $|b|\le s$.
+Let $c$ be a median for this atomless measure and take
+\[
+ h(x)=\int_{\sph}\operatorname{sgn}(z-c)G(\eta)R_x(\eta)\dd\sigma(\eta).
+\]
+Then $h(a)=0$ and $|h|\le1$ by \eqref{eq:affine}. Derivatives of $R_x$
+are uniformly bounded in $\eta$ for $x$ in any compact subset of $LB$,
+so $h$ is harmonic. The ratio formula gives
+$\partial_v R_a=(3z+v\cdot A)/(L\kappa)$. The zero mean of the sign
+against $G\dd\sigma$ now gives
+\begin{align*}
+ \frac{L\kappa}{3}\partial_v h(a)
+ &=\int_{\sph}|z-c|G\dd\sigma
+ =\gamma\frac{1+c^2}{2}-b\left(\frac{c^3}{6}-\frac c2\right)\\
+ &\ge \gamma\frac{1+c^2}{2}-\frac{s|c|}{2}
+ =\frac{\kappa}{2}+\frac{(s-|c|)^2+\kappa c^2}{4}.
+\end{align*}
+This proves $\partial_v h(a)\ge H$. For the uniform bounds use the
+Poisson formula on the ball of radius $(L-1)/2$ about any point of
+$\overline B$. At the center on the unit scale the first two directional
+kernel derivatives are $3z$ and $15z^2-5$. Scaling gives bounds
+$6\cdot10^8$ and $4\cdot10^{17}$, respectively. In particular
+\[
+ h(a+dv)\ge Hd-10^{20}d^2\quad(d\ge0,\ a+dv\in\overline B).
+\]
+\end{proof}
+
+\section{Upper bound for every test on the ball}
+
+Normalize a real $u\in C_c^\infty(B)$ by $\norm{\Delta u}_1=8\pi$.
+Since $\int\Delta u=0$, the positive and negative parts of
+$-\Delta u/(4\pi)$ define probability measures $\mu,\nu$ in $B$.
+Equation~\eqref{eq:newton} and integration by parts give
+\begin{equation}\label{eq:moments}
+ u=\int N_X\dd(\mu-\nu)(X),\qquad
+ \int h\dd\mu=\int h\dd\nu\quad(h\text{ harmonic in }B).
+\end{equation}
+For the Poisson tests one can also differentiate the exterior potential,
+which vanishes for $r>1$: for each $\omega\in\sph$,
+\[
+ P_{X/L}(\omega)=L\big[-2L\partial_r N_X(r\omega)-N_X(r\omega)\big]_{r=L}.
+\]
+The gap $L-1>0$ permits differentiation under the integral. This is the
+moment identity used in the formal proof, together with linear coordinates.
+
+Put $A=K_p^{-1}\int |u|^p$. By \eqref{eq:weight}, if
+$A<1-t^2$ then $A\le W(1-\eps)$. Henceforth assume $A\ge1-t^2$.
+
+\subsection{Reduction to at most four poles}
+
+Linearize the normalized energy at $u$. Write
+\[
+ \ell(v)=\frac{p}{K_p}\int |u|^{p-2}u\,v,\qquad
+ D(v)=\ell(v)-(p-1)A,\qquad g(X)=\ell(N_X).
+\]
+For $v\in L^p$ the convex tangent inequality gives
+\begin{equation}\label{eq:support}
+ D(v)\le K_p^{-1}\int |v|^p,\qquad D(u)=A.
+\end{equation}
+Although $N_X$ alone is not in $L^p(\R^3)$, $g$ is well defined since
+$u$ is bounded with compact support. It is continuous by H\"older and
+\eqref{eq:scaling} applied to $N_X-N_Y$. Fubini in \eqref{eq:moments}
+gives $\int g\dd\mu-\int g\dd\nu=pA$; absolute integrability follows
+from $\sup_{X\in\overline B}\int_B N_X<\infty$.
+
+Let $S=\overline B$. Choose $a,b\in S$ maximizing and minimizing $g$
+on this compact set. Then $g(a)-g(b)\ge pA$.
+Put $d=|a-b|$ and $Z=Z_{ab}$. Then
+\begin{equation}\label{eq:base}
+ 1-t^2\le A\le D(Z)\le d^\eps\le 2^\eps\le1+\eps,
+\end{equation}
+the last inequality by concavity of the power with exponent $\eps$.
+In particular $d>0$. For $X\in S$ apply
+\[
+ \left|\frac{f+j}{2}\right|^p+\left|\frac{f-j}{2}\right|^p
+ \le \left(\frac{f^2+j^2}{2}\right)^{p/2}
+ \le \frac{|f|^p+|j|^p}{2}
+\]
+to $f=Z$ and $j=Z_{Xb}$. Integrate and use \eqref{eq:support} on the
+first term and \eqref{eq:scaling} on the others. This gives
+\[
+ D(Z)-\tfrac12(g(a)-g(X))+2^{-p}|X-a|^\eps\le1+\eps.
+\]
+By \eqref{eq:weight} and \eqref{eq:base}, for $|X-a|\ge\rho$ this
+forces $(g(a)-g(X))/2\ge1/16-2t^2\ge1/32$. Using $j=Z_{aY}$ instead
+gives $g(Y)-g(b)\ge1/16$ for $|Y-b|\ge\rho$.
+
+Let $\alpha=\mu\{|X-a|\ge\rho\}$, $\beta=\nu\{|Y-b|\ge\rho\}$
+and $m=\alpha+\beta$. If $\alpha>0$, choose $P$ maximizing $g$ over
+$S\cap\{|X-a|\ge\rho\}$; if $\beta>0$, choose $T$ minimizing $g$ over
+$S\cap\{|Y-b|\ge\rho\}$. For a zero coefficient choose the point
+arbitrarily in $S$. Set
+\[
+ G=\alpha Z_{P,a}+\beta Z_{b,T}.
+\]
+Replacing each of the four pieces by its extremal point in the
+\emph{linear} functional yields
+\begin{equation}\label{eq:four}
+ A\le D(Z+G)=D(Z)-\alpha(g(a)-g(P))-\beta(g(T)-g(b))
+ \le D(Z)-m/16.
+\end{equation}
+In particular
+\[
+ m\le16(t^2+\eps)\le32t^2.
+\]
+The replacement need not preserve harmonic moments. We use those
+moments only for the original measures.
+
+\subsection{Harmonic moments force mass away from the centers}
+
+Testing \eqref{eq:moments} with the coordinates gives equality of the
+original barycenters, so $d\le2\rho+2m\le66t^2$: each barycenter differs
+from its center by at most $\rho$ plus twice the corresponding outside mass.
+Apply Lemma~\ref{lem:harmonic} at $a$ in the direction $(b-a)/d$.
+Since the two outside parts contribute
+at most $m$ to the absolute moment difference and $h(a)=0$,
+\begin{align}
+ m&\ge (1-\beta)h(b)-2\cdot10^{20}\rho\notag\\
+  &\ge(1-\beta)(Hd-10^{20}d^2)-2\cdot10^{20}\rho
+    \ge Hd-10^{25}t^4.\label{eq:loss}
+\end{align}
+The last step uses $H\le 3/2$, $\beta\le32t^2$, $d\le66t^2$.
+The condition $h(a)=0$ prevents an imbalance between the two core
+masses from cancelling the derivative term.
+
+\subsection{The lost mass does not return at first order}
+
+By \eqref{eq:four} and \eqref{eq:support}, $A\le K_p^{-1}\int|Z+G|^p$.
+Taylor's formula gives, for real $z,g$,
+\[
+ |z+g|^p\le |z|^p+p|z|^{p-2}zg
+       +3\big(|z|^{p-2}|g|^2+|g|^p\big),
+\]
+since $p(p-1)\le6$ and $0<p-2\le1$. With
+$M=\max(|Z_{P,a}|,|Z_{b,T}|)$ we have $|G|\le mM$ and $m\le1$,
+so the remainder is bounded by $3m^2(|Z|^p+2M^p)$ pointwise:
+$|Z|^{p-2}M^2\le\max(|Z|^p,M^p)$. By \eqref{eq:scaling} each of the
+three dipoles has energy at most $2K_p$, so the integrated remainder
+is at most $30m^2K_p$.
+Lemma~\ref{lem:J} now gives
+\begin{align*}
+ K_p^{-1}\int |Z+G|^p
+ &\le(1-pm/2)d^\eps
+   +p\alpha J_{ab}(P)+p\beta J_{ba}(T)+30m^2.
+\end{align*}
+Indeed the terms $-\alpha N_a+\beta N_b$ in $G$ account for the
+whole $-pm/2$ coefficient. For $\alpha>0$ we have $|P-a|\ge\rho$,
+and for $\beta>0$ we have $|T-b|\ge\rho$. Hence
+\begin{equation}\label{eq:energy}
+ A\le (1-pm/2)d^\eps + 3m\cdot10^4t^2+30m^2
+ \le (1-pm/2)d^\eps+10^9t^4.
+\end{equation}
+
+\subsection{Optimization}
+
+From \eqref{eq:loss}, $pm/2\ge kd-10^{26}t^4$. Thus
+\[
+ A\le (1-kd)d^\eps+10^{27}t^4.
+\]
+Here $kd<1$. Concavity gives $(d/d_*)^\eps\le1-\eps+kd$, and hence
+\[
+ (1-kd)d^\eps\le W(1-kd)(1-\eps+kd)
+ \le W(1-\eps+\eps^2/4).
+\]
+By $t\le10^{-100}$ and \eqref{eq:weight} this proves the first bound
+in \eqref{eq:target}. If complex tests are allowed, the same norm bound
+follows by applying the real bound to $\Re(e^{i\theta}u)$ and integrating
+in $\theta$. Minkowski on the left and Fubini on the $L^1$ right give
+the same factor $\int_0^{2\pi}|\cos\theta|\dd\theta$ on both sides.
+
+\section{A dipole with lower boundary cost}\label{sec:shape}
+
+Fix $0<d\le10^{-18}$. Put $X_\pm=\pm de/2$, $r=|x|$, $b_0=7/10$ and
+\[
+ b(x)=b_0+\frac{5x_3^2-3r^2}{2},\qquad f(x)=1+\tau b(x).
+\]
+For $s>0$ write $A_\pm=(|x-X_\pm|^2+s^2)^{1/2}$ and set
+\[
+ Z_s=A_+^{-1}-A_-^{-1},\qquad
+ F_s=\frac{2}{A_+ A_-(A_++A_-)}-f.
+\]
+Rationalization gives $d x_3 F_s=Z_s-d x_3 f$. The polynomial $x_3 f$
+is harmonic, since $\Delta(5x_3^3)=\Delta(3x_3 r^2)=30x_3$.
+We truncate $F_s$, keeping the factor $x_3$ outside the truncation:
+\begin{equation}\label{eq:trial}
+ \phi_s(y)=\begin{cases}y\exp(-s/y),&y>0,\\0,&y\le0,\end{cases}
+ \qquad
+ u_s(x)=\begin{cases}d x_3\phi_s(F_s(x)),&r<1.01,\\0,&r\ge1.01.\end{cases}
+\end{equation}
+The cutoff is smooth and convex, $0\le\phi_s'\le1$ and $\phi_s(y)\ge y-s$.
+Indeed on $y>0$ the derivatives are $(1+s/y)e^{-s/y}$ and
+$s^2y^{-3}e^{-s/y}$, and $e^{-s/y}\ge1-s/y$.
+
+\subsection{The tests have compact support in the ellipsoid}
+
+We show $F_s(x)<0$ if $x\notin\Omega$ and $r\le1.01$. Write $h=r^2$,
+$y=x_3^2$, so $0\le y\le h\le1.0201$ and $|b(x)|\le2$. By the binomial
+formula, $\lambda^2\ge1+5\tau/9$ and
+$\lambda^6\le1+5\tau/3+2\tau^2$. Outside $\Omega$ we have
+\begin{equation}\label{eq:outside}
+ h\ge\lambda^2-(\lambda^6-1)y
+   \ge1+\tau(5/9-5y/3)-2\tau^2y\ge1-3\tau.
+\end{equation}
+Put $m=r-d/2>0$. Both $A_\pm$ are at least $m$. Since
+$m^3-1-\tfrac32(m^2-1)=(m-1)^2(m+1/2)$ and $h-m^2\le rd$,
+\[
+ A_+A_-\frac{A_++A_-}{2}\ge m^3\ge1+v,\qquad
+ v=\tfrac32(h-1)-10^{-15}.
+\]
+It suffices to show $(1+v)(1+\tau b)>1$. For $h\ge1+3\tau$ this product
+is at least $(1+3\tau)(1-2\tau)>1$. Otherwise $|v|\le5\tau$ and by
+\eqref{eq:outside},
+\[
+ v+\tau b\ge\tau(5/6+b_0-3h/2)-3\tau^2y-10^{-15}
+    \ge\tau/30-9\tau^2.
+\]
+Here the $y$ terms of order $\tau$ cancel by the choice of $\lambda$.
+The cross term has magnitude at most $10\tau^2$, proving the claim.
+Since $\overline\Omega\subset1.01B$, $F_s$ is strictly negative on
+the sphere $r=1.01$. Thus $u_s$ is smooth across it. The closed set
+$\{r\le1.01,\ F_s\ge0\}$ is compact in $\Omega$ and contains the
+support of $u_s$. In particular $u_s\in C_c^\infty(\Omega)$.
+
+\subsection{The cost from an integral on the equatorial plane}
+
+Write $C_\pm=C_{s,X_\pm}$ as in \eqref{eq:soft}. For $r<1.01$ the
+product rule and harmonicity of $x_3 f$ give
+\[
+ \Delta u_s=\phi_s'(F_s)(C_--C_+)
+     +d x_3 \phi_s''(F_s)|\nabla F_s|^2.
+\]
+The second term has the sign of $x_3$ when nonzero. The first has
+absolute value at most $C_++C_-$. Consequently, everywhere,
+\[
+ |\Delta u_s|\le 2(C_++C_-)+\operatorname{sgn}(x_3)\Delta u_s.
+\]
+Integrate separately on each half-space. The horizontal second derivatives
+integrate to zero. For the vertical derivative the opposite signs on the
+two sides give the same plane term, so
+\begin{equation}\label{eq:plane}
+ \norm{\Delta u_s}_1\le16\pi-2I_s,\qquad
+ I_s=\int_{\R^2}\partial_3 u_s(x_1,x_2,0)\dd x_1\dd x_2.
+\end{equation}
+The integrand is nonnegative: it equals $d\phi_s(F_s)$ for $r<1.01$ and
+vanishes elsewhere. On the plane $A_+=A_-=(r^2+c_s)^{1/2}$ with
+$c_s=d^2/4+s^2$. Restricting to the unit disk and using $\phi_s(y)\ge y-s$,
+\begin{align*}
+ I_s&\ge 2\pi d\int_0^1 r\left[(r^2+c_s)^{-3/2}-1-\tau b_0-s
+                                 +\tfrac32\tau r^2\right]\dd r\\
+    &\ge 2\pi d\left[c_s^{-1/2}-1-\frac{1+\tau b_0+s}{2}+\frac{3\tau}{8}\right].
+\end{align*}
+In the last step we used $(1+c_s)^{-1/2}\le1$. Inserting this bound in
+\eqref{eq:plane} and letting $s\downarrow0$ at fixed $d$ gives
+\[
+ \limsup_{s\downarrow0}\norm{\Delta u_s}_1
+ \le8\pi+4\pi d\left[\frac32+\tau\left(\frac{b_0}{2}-\frac38\right)\right]
+ =8\pi+4\pi d\left(\frac32-\frac{\tau}{40}\right).
+\]
+Thus for all sufficiently small positive $s$,
+\begin{equation}\label{eq:cost}
+ \norm{\Delta u_s}_1\le8\pi(1+Cd/2),\qquad C=\frac32-2\cdot10^{-8}<H.
+\end{equation}
+The interval $2/3<b_0<3/4$ explains the construction: its left endpoint
+comes from fitting the support inside the ellipsoid, and its right
+endpoint from lowering the plane cost.
+
+\section{Energy retained and strict comparison}
+
+Write $Z=Z_{X_+,X_-}$. For $r<1/2$ and $0<s<1$ we have $0<f\le2$ and
+$F_s+f>0$. Hence
+\[
+ |u_s|\ge d|x_3|(F_s-s)=|Z_s|-d|x_3|(f+s)\ge |Z_s|-3d.
+\]
+On the half-radius ball the functions $(|Z_s|-3d)_+^p$ converge almost
+everywhere to $(|Z|-3d)_+^p$, with integrable majorant
+$N_{X_+}^p+N_{X_-}^p$. Their integrals therefore converge.
+
+For $r\ge1/2$, the reverse triangle inequality gives $|Z|\le4d/r^2$.
+The omitted energy is at most
+$4^p d^p\cdot4\pi\,2^{2p-3}/(2p-3)\le4096d$.
+Inside $B/2$ we have $\int_{B/2}|Z|^{p-1}\le 8\pi 3^{4-p}/(4-p)\le288$
+by enclosing $B/2$ in a ball of radius $3$ about either pole.
+The convex tangent inequality gives $(|Z|-3d)_+^p\ge |Z|^p-9d|Z|^{p-1}$.
+Since $4096+9\cdot288<10^4$, we obtain
+\[
+ \liminf_{s\downarrow0}\int |u_s|^p
+ \ge \int_{B/2}(|Z|-3d)_+^p>K_p d^\eps-10^4 d.
+\]
+Take $d=d_*$ and choose $s>0$ small enough for both \eqref{eq:cost}
+and $\int |u_s|^p\ge K_p W-10^4 d$. The latter bound is positive.
+By $d\le\eps$, \eqref{eq:scaling} and $(1+x)^{-p}\ge1-3x$ for $x\ge0$,
+\begin{align*}
+ \score_p(\Omega)&\ge \frac{W-10^4\eps^2}{(1+Cd/2)^p}
+ \ge W\left(1-\frac{C}{H}\eps\right)-10^4\eps^2\\
+ &\ge W(1-\eps+10^{-9}\eps),
+\end{align*}
+since $C/H=(1-\tfrac43\cdot10^{-8})(1+10^{-8})\le1-3\cdot10^{-9}$
+and $W\ge1/2$. This completes \eqref{eq:target}.
+
+More explicitly, if $U=W(1-\eps+10^{-10}\eps)$, this single test satisfies
+\[
+ \frac{\norm{\Delta u_s}_1}{\norm{u_s}_p}
+   <\frac{8\pi}{(K_p U)^{1/p}}\le\Gamma_{p,1}(B).
+\]
+Keeping it fixed, its quotient is continuous in $q$ at $1$ by dominated
+convergence. For every $q\ge1$ H\"older on the ball gives
+$\Gamma_{p,q}(B)\ge |B|^{1/q-1}\Gamma_{p,1}(B)$. This lower bound is
+continuous at $1$ as well. Thus the strict inequality persists on a
+right neighborhood of $1$ for each fixed $p$. \hfill$\square$
+
+\paragraph{Scope.}
+The two-pole mechanism is related to the sharp small-set behavior in
+Fontana and Morpurgo \cite{FM}. Failure of the mean-zero Dirichlet
+comparison in \cite{pair} alone would not disprove the clamped inequality.
+Here the harmonic moments give a comparison against all ball tests. The
+result does not concern the quadratic case or the endpoint $p=3$, $q=1$.
+
+\paragraph{Formal statement.}
+The accompanying Lean 4.37.0 project proves Theorem~\ref{thm:main} for
+real tests. In \texttt{Check.lean}, \texttt{Check.result} uses the
+ordinary Laplacian and both norms on restricted Lebesgue measure.
+The formal argument verifies the needed finite differences of the
+Poisson ratios directly in place of the interior derivative estimate.
+The proof depends only on \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. It does not require the Sobolev-space reduction
+in Lemma 6 of \cite{BL} when starting from the stated test space.
+
+\paragraph{Provenance.}
+An AI coding agent developed the argument, formalization and manuscript
+for Ali Uyar. Independent human review is pending. No priority is claimed.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{BL} D. Bucur and R. S. Laugesen,
+\emph{Rayleigh's conjecture for vibrating plates: simpler planar proof and nonlinear extensions},
+\href{https://arxiv.org/html/2610.29840v1}{arXiv:2610.29840v1}, Conjecture 3 and Lemma 6.
+\bibitem{pair} D. Bucur and R. S. Laugesen,
+\emph{Elliptic rearrangement for Poisson equations with mean-zero data},
+\href{https://arxiv.org/html/2610.29783v1}{arXiv:2610.29783v1}.
+\bibitem{FM} L. Fontana and C. Morpurgo,
+\emph{Optimal limiting embeddings for $\Delta$-reduced Sobolev spaces in $L^1$},
+Ann. Inst. H. Poincar\'e C \textbf{31} (2014), 217--230,
+\href{https://doi.org/10.1016/j.anihpc.2013.02.007}{doi:10.1016/j.anihpc.2013.02.007}.
+\end{thebibliography}
+\end{document}
